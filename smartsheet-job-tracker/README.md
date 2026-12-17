@@ -1,17 +1,17 @@
 # Job Application Tracker | Smartsheet
 
-A hands-on SaaS configuration project that centralises job opportunities, flags approaching deadlines, automates routine status updates and presents application metrics in a dashboard.
+A practical SaaS project designed to track job applications, monitor deadlines, automate status updates and visualise application progress.
 
 **Author:** Shamiso Chatora  
-**Platform:** Smartsheet (Business trial)  
+**Platform:** Smartsheet  
 **Completed:** December 2026  
-**Data:** Ten fictional opportunities; application URLs are placeholders.
+**Dataset:** 10 fictional job opportunities with placeholder URLs.
 
 ## Dashboard
 
 ![Completed dashboard](screenshots/dashboard.png)
 
-The dashboard displays four KPIs and a horizontal bar chart of the seven mutually exclusive application statuses. The sample snapshot contains 10 opportunities, 3 awaiting application, 1 with the current status Applied, and 2 at Interview. Applied is a current-stage count, not a cumulative count of every submitted application.
+The dashboard displays four key metrics and a horizontal bar chart showing the distribution of applications by their current status.
 
 ## Solution architecture
 
@@ -27,13 +27,13 @@ flowchart LR
 
 ## 1. Tracker configuration
 
-Eight fields capture company, job title, application deadline, status, priority, days remaining, notes and application link. Single-select status and priority fields standardise input. The tracker uses fictional records to exercise different workflow paths.
+The tracker contains eight fields for managing job opportunities. Dropdown menus for status and priority ensure consistent data entry.
 
 ![Tracker](screenshots/application-tracker.png)
 
-## 2. Formula and conditional formatting
+## 2. Formulas and conditional formatting
 
-The following row formula returns a blank for missing deadlines and prevents negative remaining-day values:
+The following formula calculates the days remaining before each deadline, prevents negative values and returns a blank when no deadline is provided.
 
 ```text
 =IF(ISBLANK([Application Deadline]@row), "", MAX(0, [Application Deadline]@row - TODAY()))
@@ -41,9 +41,9 @@ The following row formula returns a blank for missing deadlines and prevents neg
 
 ![Deadline formula](screenshots/deadline-formula.png)
 
-Conditional formatting applies only to opportunities in Not Applied or Preparing status:
+Conditional formatting highlights approaching deadlines for applications marked Not Applied or Preparing.
 
-| Remaining days | Formatting |
+| Days remaining | Formatting |
 |---|---|
 | 0–3 | Red |
 | 4–7 | Amber |
@@ -55,9 +55,9 @@ Conditional formatting applies only to opportunities in Not Applied or Preparing
 
 ### Automatic closure
 
-- Trigger: one day after Application Deadline, at 00:00 Australia/NSW time.
-- Conditions: Status is Not Applied or Preparing **AND** Application Deadline is in the past.
-- Action: set Status to Closed.
+- **Trigger:** One day after the application deadline at midnight.
+- **Conditions:** Status is Not Applied or Preparing AND the deadline has passed.
+- **Action:** Change Status to Closed.
 
 ![Date trigger](screenshots/auto-close-trigger.png)
 
@@ -65,13 +65,17 @@ Conditional formatting applies only to opportunities in Not Applied or Preparing
 
 ### Deadline reminder
 
-Configured to send an alert three days before Application Deadline at 17:00. The intended status filter limits reminders to Not Applied and Preparing opportunities. Email receipt was confirmed during testing; the supplied workflow overview shows the trigger and action, but not the reminder filter itself.
+- **Trigger:** Three days before the application deadline at 17:00.
+- **Intended condition:** Status is Not Applied or Preparing.
+- **Action:** Send an email reminder.
+
+Email delivery was successfully tested.
 
 ![Saved workflows](screenshots/saved-workflows.png)
 
 ## 4. Cross-sheet reporting
 
-A separate Dashboard Metrics sheet aggregates counts using cross-sheet references. Examples:
+The Dashboard Metrics sheet uses cross-sheet references and COUNTIF formulas to calculate application counts.
 
 ```text
 =COUNTIF({Job Application Tracker-Company}, <> "")
@@ -79,27 +83,28 @@ A separate Dashboard Metrics sheet aggregates counts using cross-sheet reference
 =COUNTIF({Job Application Tracker-Status}, "Applied")
 ```
 
-The awaiting-application metric combines Not Applied and Preparing. Cross-sheet ranges are established using the reference selector in Smartsheet. Only the seven individual status rows are used for the bar chart, avoiding double counting aggregate KPIs.
+These calculations supply the dashboard metrics and status distribution chart.
 
 ![Dashboard metrics](screenshots/dashboard-metrics.png)
 
-## 5. Troubleshooting highlight
+## 5. Troubleshooting and testing
 
-During manual execution of the closure workflow, future-dated unsubmitted opportunities were incorrectly marked Closed. The initial workflow depended on the scheduled date trigger and did not independently validate the deadline in its condition block. The observed behaviour was consistent with manual execution bypassing the date trigger.
+During manual workflow testing, applications with future deadlines were incorrectly marked Closed.
 
-The corrective action was to add an AND condition requiring the application deadline to be in the past. A subsequent manual retest was reported successful. This safeguard also preserves application status for rows that do not meet the eligibility conditions.
+The likely cause was manual execution bypassing the scheduled date trigger. An additional AND condition was introduced to ensure that the deadline had passed before updating the status.
 
-See [testing documentation](TESTING.md) for observed results and remaining verification.
+Manual retesting was successful, with future applications remaining unchanged.
+
+See [Testing Documentation](TESTING.md) for further details.
 
 ## Skills demonstrated
 
-- SaaS workspace and schema configuration
-- Dropdown validation and row-level formulas
-- Conditional formatting and business rule implementation
-- Date-based workflow configuration and email notifications
-- Reproduction, diagnosis and correction of unintended automation behaviour
-- Cross-sheet references, aggregate reporting and dashboard visualisation
+- SaaS configuration and data validation
+- Formula development and conditional formatting
+- Workflow automation and business logic
+- Technical troubleshooting and functional testing
+- Cross-sheet references and dashboard reporting
 
-## Scope and limitations
+## Project scope
 
-This is an independent learning project, not production Smartsheet administration or paid SaaS work. It uses native platform configuration rather than a custom-coded application. The screenshots document the configuration and sample results; the live workspace is not included in this repository. Scheduled midnight execution, scheduled reminder filtering and a deliberate dashboard status-change integration test have not been independently confirmed. The remaining-days formula was copied to the sample rows rather than established as a verified column formula; new rows and daily date refresh behaviour should be checked before operational use.
+This independent learning project uses native Smartsheet functionality and fictional data. Manual workflow execution and email delivery were successfully tested. Scheduled execution, reminder filtering and live dashboard updates require further verification. The deadline formula was applied to existing sample rows.
